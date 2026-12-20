@@ -29,7 +29,7 @@ Envoyez l’adresse du lanceur, jamais l’adresse script.google.com.
 | Essais sur granulats | https://geotec-afrique-labo.github.io/applications/granulats/ |
 | Essais mécaniques | https://geotec-afrique-labo.github.io/applications/mecaniques/ |
 | Essais in situ | https://geotec-afrique-labo.github.io/applications/insitu/ |
-| Compression, traction et fendage | https://geotec-afrique-labo.github.io/applications/rc/ |
+| PressLab — compression, traction et fendage | https://geotec-afrique-labo.github.io/applications/rc/ |
 | Registre compression béton | https://geotec-afrique-labo.github.io/applications/registrebeton/ |
 | Suivi béton | https://geotec-afrique-labo.github.io/applications/suivibeton/ |
 | Réception des échantillons | https://geotec-afrique-labo.github.io/applications/reception/ |
