@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications GEOTEC</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="icones/favicon-32.png">
+<style>
+:root{--navy:#1F3B4D;--orange:#F07A22;--grey:#6b7280;--line:#DCE3EA;--bg:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px;display:flex;gap:14px;align-items:center}
+header img{height:42px}
+header h1{font-size:18px;margin:0}
+main{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+.aide{color:var(--grey);margin:0 0 16px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px}
+a.app{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit}
+a.app:hover{border-color:var(--orange)}
+a.app img{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);flex:none}
+a.app b{display:block}
+a.app small{color:var(--grey)}
+</style>
+</head>
+<body>
+<header><img src="icones/logo.png" alt="GEOTEC"><h1>Applications du laboratoire</h1></header>
+<main>
+<p class="aide">Ouvrez l’application voulue, puis installez-la : sur ordinateur, avec l’icône « Installer » de la barre d’adresse ; sur tablette Android, avec le menu ⋮ puis « Ajouter à l’écran d’accueil » ; sur iPad, avec Partager puis « Sur l’écran d’accueil ». Chaque application demande ensuite votre nom et votre code.</p>
+<div class="liste">
+  <a class="app" href="programmes/"><img src="programmes/icones/icone-192.png" alt=""><span><b>Programme d’essais (ingénierie)</b><small>Fiches des ingénieurs : essais à programmer et feuilles de travail</small></span></a>
+  <a class="app" href="icgtr/"><img src="icgtr/icones/icone-192.png" alt=""><span><b>IC GTR</b><small>Identification et classification des sols</small></span></a>
+  <a class="app" href="granulats/"><img src="granulats/icones/icone-192.png" alt=""><span><b>Essais sur granulats</b><small>Essais sur granulats et formulation béton</small></span></a>
+  <a class="app" href="mecaniques/"><img src="mecaniques/icones/icone-192.png" alt=""><span><b>Essais mécaniques</b><small>Sols (oedomètre, cisaillement…) et roches (UCS, Point Load, traction), PV</small></span></a>
+  <a class="app" href="insitu/"><img src="insitu/icones/icone-192.png" alt=""><span><b>Essais in situ</b><small>Essais sur le terrain</small></span></a>
+  <a class="app" href="rc/"><img src="rc/icones/icone-192.png" alt=""><span><b>PressLab — compression, traction et fendage</b><small>Rc et module d’élasticité, traction des sols-ciment, fendage des pavés, carottes de béton</small></span></a>
+  <a class="app" href="registrebeton/"><img src="registrebeton/icones/icone-192.png" alt=""><span><b>Registre compression béton</b><small>Registre des PV béton</small></span></a>
+  <a class="app" href="suivibeton/"><img src="suivibeton/icones/icone-192.png" alt=""><span><b>Suivi béton</b><small>Suivi des prélèvements et des écrasements</small></span></a>
+  <a class="app" href="reception/"><img src="reception/icones/icone-192.png" alt=""><span><b>Réception des échantillons</b><small>Registre de réception EN-LAB-22</small></span></a>
+  <a class="app" href="suiviessais/"><img src="suiviessais/icones/icone-192.png" alt=""><span><b>Suivi des essais</b><small>Avancement des essais par dossier</small></span></a>
+  <a class="app" href="materiel/"><img src="materiel/icones/icone-192.png" alt=""><span><b>Gestion du matériel</b><small>Sorties et retours du matériel EN-LAB-09</small></span></a>
+  <a class="app" href="metrologie/"><img src="metrologie/icones/icone-192.png" alt=""><span><b>Métrologie</b><small>Étalonnages et vérifications EN-LAB-MET</small></span></a>
+  <a class="app" href="facturation/"><img src="facturation/icones/icone-192.png" alt=""><span><b>Affaires et facturation</b><small>Suivi des affaires du laboratoire</small></span></a>
+</div>
+</main>
+</body>
+</html>
