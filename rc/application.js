@@ -1,5 +1,5 @@
 /*
- * ADRESSE DE L'APPLICATION « Compression, traction et fendage » — seul fichier à modifier dans ce dossier.
+ * ADRESSE DE L'APPLICATION « PressLab — compression, traction et fendage » — seul fichier à modifier dans ce dossier.
  *
  *  url    : adresse /exec du déploiement Apps Script (Déployer > Gérer les déploiements > Application Web > URL).
  *           Elle ne change pas quand on publie une nouvelle version au même déploiement.
@@ -11,7 +11,7 @@
  * Fichier produit par 2_Lanceurs_PWA\outils_test_lanceur\construire_lanceurs_modules.js à partir de Lanceur_tablettes_PWA\applications.js.
  */
 var GEOTEC_APPLICATION = {
-  nom: "Compression, traction et fendage",
+  nom: "PressLab — compression, traction et fendage",
   alerte: false,
   url: "https://script.google.com/macros/s/AKfycbywG3WyWhl9gpOxLYV2p57v5hZo3EQNX01McB2Q5_cPOaYHZ-JvEheEnzzIU7zieJ7f/exec"
 };
