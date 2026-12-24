@@ -44,16 +44,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
     <p><b>L’application ne répond pas encore.</b></p>
     <p>– connexion Internet lente : patientez ou touchez « Recharger » ;<br>
        – la dernière version n’est peut-être pas déployée (Apps Script &gt; Déployer &gt; Gérer les déploiements &gt; Nouvelle version).</p>
-    <div class="bts"><button class="pri" id="btRecharger" type="button">Recharger</button><button id="btNavigateur" type="button">Ouvrir dans le navigateur</button><button id="btMasquer" type="button">Masquer ce message</button></div>
+    <div class="bts"><button class="pri" id="btRecharger" type="button">Recharger</button><button id="btHorsLigne" type="button" hidden>Saisir hors connexion</button><button id="btNavigateur" type="button">Ouvrir dans le navigateur</button><button id="btMasquer" type="button">Masquer ce message</button></div>
   </div>
 </div>
 
 <script src="application.js"></script>
+<script src="hors_ligne.js"></script>
 <script>
 (function () {
   'use strict';
   var A = window.GEOTEC_APPLICATION || {}, $ = function (id) { return document.getElementById(id); };
-  var cadre = null, minuterie = null, dernierChargement = 0;
+  var cadre = null, minuterie = null, dernierChargement = 0, HL = window.MDBHorsLigne, HL_ID = (location.pathname.split('/').slice(-2)[0] || 'app');
   var url = String(A.url || '').trim();
   if (A.nom) document.title = A.nom;
 
@@ -72,15 +73,28 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
     if (typeof adresse === 'string') courante = adresse;
     attendre();
     dernierChargement = Date.now();
+    /* sans réseau : copie gardée sur la tablette, si l'application en a préparé une */
+    HL.page(HL_ID).then(function (p) { $('btHorsLigne').hidden = !p; if (p && navigator.onLine === false) ouvrirHorsLigne(p); });
+    if (cadre && cadre.dataset.horsLigne) { cadre.remove(); cadre = null; }
+    if (navigator.onLine === false && !cadre) return;
     if (!cadre) {
       cadre = document.createElement('iframe');
       cadre.id = 'cadre'; cadre.title = A.nom || 'Application GEOTEC';
-      cadre.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+      cadre.setAttribute('allow', 'camera; clipboard-read; clipboard-write; fullscreen');
       cadre.src = adresseCadre();
       document.body.insertBefore(cadre, $('ecran'));
       return;
     }
     try { cadre.contentWindow.location.replace(adresseCadre()); } catch (e) { cadre.src = adresseCadre(); }
+  }
+  /* page de l'application gardée sur la tablette (hors_ligne.js) : saisies conservées, envoyées à la prochaine connexion */
+  function ouvrirHorsLigne(p) {
+    if (cadre) cadre.remove();
+    cadre = document.createElement('iframe');
+    cadre.id = 'cadre'; cadre.title = (A.nom || 'Application') + ' (hors connexion)'; cadre.dataset.horsLigne = '1';
+    cadre.srcdoc = p;
+    document.body.insertBefore(cadre, $('ecran'));
+    prete();
   }
   /* la page Apps Script est dans un cadre Google, lui-même dans le nôtre : on remonte les parents de l'émetteur */
   function vientDuCadre(source) {
@@ -92,7 +106,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
     if (!m || typeof m.geotec !== 'string') return;
     var google = /^https:\/\/([\w-]+\.googleusercontent\.com|script\.google\.com)$/.test(ev.origin);
     var essaiLocal = location.hostname === 'localhost' && /^http:\/\/localhost:\d+$/.test(ev.origin);   /* test sur ce PC seulement */
+    if (HL.copieLocale(ev, cadre)) { if (m.geotec === 'hl-revenir') charger(); else HL.message(ev, HL_ID); return; }
     if (!(google || essaiLocal) || !vientDuCadre(ev.source)) return;
+    if (HL.message(ev, HL_ID)) return;
     if (m.geotec === 'pret') prete();
     /* l'application a quitté sa page (rechargement, session expirée) : on la rouvre, sinon le cadre Google reste blanc */
     else if (m.geotec === 'recharger' && Date.now() - dernierChargement > 4000) charger();
@@ -108,6 +124,23 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 
   /* travail en attente : l'application répond à ?alerte=1 par de simples nombres (aucun nom, aucun dossier).
      Le nombre de fiches à prendre en charge s'affiche sur l'icône (si l'appareil le permet) et dans le titre. */
+  /* son d alerte (20/12/2026) quand une nouvelle fiche arrive ; les tablettes n autorisent le son qu apres un toucher sur la page */
+  var audio = null, dernierN = -1;
+  function sonner() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      audio = audio || new C();
+      if (audio.state === 'suspended') audio.resume();
+      [[880, 0], [1175, 0.2], [880, 0.5], [1175, 0.7]].forEach(function (x) {
+        var o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + x[1];
+        o.frequency.value = x[0]; o.type = 'triangle'; o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.9, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4);
+        o.start(t0); o.stop(t0 + 0.42);
+      });
+    } catch (e) { }
+    try { if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]); } catch (e) { }
+  }
+  document.addEventListener('pointerdown', function () { try { var C = window.AudioContext || window.webkitAudioContext; if (!audio && C) audio = new C(); if (audio && audio.state === 'suspended') audio.resume(); } catch (e) { } }, true);
   function verifierAlerte() {
     if (!url || navigator.onLine === false) return;
     fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'alerte=1&t=' + Date.now(), { credentials: 'omit', cache: 'no-store', redirect: 'follow' })
@@ -116,11 +149,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
         var n = x && Number(x.n) > 0 ? Math.min(99, Math.floor(Number(x.n))) : 0, nom = A.nom || 'Application GEOTEC';
         if (document.title.replace(/^\(\d+\) /, '') === nom) document.title = (n ? '(' + n + ') ' : '') + nom;
         try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) { }
+        if (dernierN >= 0 && n > dernierN) sonner();
+        dernierN = n;
       }).catch(function () { });
   }
   if (A.alerte !== false) { setTimeout(verifierAlerte, 5000); setInterval(verifierAlerte, 60000); }
 
   $('btRecharger').addEventListener('click', function () { charger(); });
+  $('btHorsLigne').addEventListener('click', function () { HL.page(HL_ID).then(function (p) { if (p) ouvrirHorsLigne(p); }); });
   $('btNavigateur').addEventListener('click', function () { window.open(courante, '_blank', 'noopener'); });
   $('btMasquer').addEventListener('click', prete);
   function reseau() { $('horsLigne').hidden = navigator.onLine !== false; }
